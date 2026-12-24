@@ -1,40 +1,49 @@
 # Clean Architecture 3D Visualizer
 
-SPA 3D interativa dos círculos concêntricos da Clean Architecture (Vite + React + TypeScript + Tailwind + React Three Fiber). Aplicação 100% estática, sem backend, destinada a apoiar uma apresentação sobre Arquitetura de Software.
+**[Open the live demo](https://victor-lis-bronzo.github.io/clean-architecture-3d-visualizer/)**
 
-## Desenvolvimento
+[![The four layers of Clean Architecture as concentric spheres, cut open to show the inside, with the first step of the tour below](docs/screenshot.png)](https://victor-lis-bronzo.github.io/clean-architecture-3d-visualizer/)
+
+An interactive 3D version of the Clean Architecture circles, made to support a talk about software architecture. A guided tour of 8 steps follows one request, "create order", from the outer layer to the core and back. The camera moves to the layer under discussion, and the particles show the data crossing the boundaries.
+
+The text of the tour is in Portuguese.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| Right arrow or Space | Next step |
+| Left arrow | Previous step |
+| `F` | Full screen |
+| `N` | Presenter notes |
+| `R` | Reset the camera |
+
+## How it is built
+
+A static site with Vite, React, TypeScript, Tailwind CSS and React Three Fiber. There is no back end.
+
+The code follows the rule it teaches. The tour content (`src/tour-data`) is the core and does not import React or any other folder of the project. The 3D scene (`src/scene`) and the interface (`src/ui`) do not import each other. ESLint fails if a file breaks these rules.
+
+## Development
 
 ```bash
-npm ci        # instala as dependências
-npm run dev   # servidor de desenvolvimento
-npm run build # gera o build estático em dist/
-npm run test  # executa os testes (vitest --run)
-npm run lint  # verifica o desacoplamento arquitetural (ESLint)
+npm ci          # install
+npm run dev     # development server
+npm run test    # tests
+npm run lint    # code style and the dependency rule between folders
+npm run build   # static site in dist/
 ```
 
 ## Deploy
 
-A aplicação é totalmente estática: o `npm run build` gera a pasta `dist/` contendo apenas `index.html` e os assets (JS/CSS/imagens). Basta servir esses arquivos por qualquer host estático.
+Each push to `main` publishes the site to GitHub Pages, through [`deploy-pages.yml`](.github/workflows/deploy-pages.yml).
 
-O caminho base é configurável pela variável de ambiente `VITE_BASE` (padrão `/`), permitindo publicar tanto na raiz do host quanto em um subcaminho, sem alterar código-fonte.
-
-### Vercel
-
-O host serve a aplicação na raiz, portanto o `base` padrão (`/`) já funciona. A configuração está em `vercel.json`:
-
-- `framework: vite`, `outputDirectory: dist`;
-- `rewrites` reescreve todas as rotas para `/index.html`, garantindo o funcionamento do refresh/roteamento no cliente (SPA).
-
-Basta conectar o repositório na Vercel — o build (`npm run build`) e o deploy são automáticos.
-
-### GitHub Pages
-
-O GitHub Pages serve o site em um subcaminho (`https://<usuario>.github.io/<repositorio>/`), então é preciso definir `VITE_BASE` com o nome do repositório (com barras nas pontas):
+The site works on any static host, and `vercel.json` has the settings for Vercel. If it is not at the root of the domain, set `VITE_BASE` to its path when building:
 
 ```bash
 VITE_BASE=/clean-architecture-3d-visualizer/ npm run build
 ```
 
-O workflow `.github/workflows/deploy-pages.yml` automatiza isso a cada push na branch `main`: faz `checkout`, instala Node, `npm ci`, roda `npm run build` com `VITE_BASE` já configurado para o subcaminho do repositório, publica `dist/` como artefato do Pages e faz o deploy via `actions/deploy-pages`.
+## License
 
-> Se o nome do repositório for diferente, ajuste o valor de `VITE_BASE` no workflow para `/<nome-do-repositorio>/`.
+[MIT](LICENSE)
